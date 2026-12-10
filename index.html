@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알고리즘 기말 그림 해설</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+<h1>알고리즘 기말 <b>그림 해설</b></h1>
+<a class="game" href="https://dubabdubi.github.io/al-final-game/">문제 풀러 가기 →</a>
+</header>
+<main class="wrap">
+<p class="sub">그림 보면서 읽거나, ▶ 로 틀어 두고 들어요. 강의 PDF 분할정복 · 그리디 · DP · 근사 · 정렬 + 실습 11(루저 트리).</p>
+<nav class="chips" id="chips"></nav>
+<section id="d0"><h2>족보 요약</h2>
+<p class="lead">시험은 열세 문제쯤이에요. 전부 서술형이고, 부분점수가 없어요.</p>
+<div class="card"><img src="img/jokbo.svg" alt="">
+<div><p>제일 자주 나온 건 편집거리 표와 허프만 코드예요. 다섯 번 시험에 모두 나왔어요.</p>
+<p>그다음은 0-1 배낭 표, 루저 트리 배열, 그리고 MST로 TSP 경로 구하기예요. 네 번씩 나왔어요.</p>
+<p>플로이드 표, 동전 코드, 성질이 다른 것 고르기는 세 번씩 나왔어요.</p>
+<p class="tip">코드 쓰는 문제가 두 개 나오고, 빈칸이 다섯 개쯤이에요. 교수님 말로는 족보랑 비슷하게 나오고, DP만 알아도 60점이래요. 표는 칸 하나만 틀려도 0점이니까 천천히 채우세요.</p></div></div>
+</section>
+
+<section id="d1"><h2>분할정복</h2>
+<p class="lead">큰 문제를 쪼개고, 쪼갠 문제를 같은 방법으로 풀고, 답을 합치는 방법이에요.</p>
+<div class="card"><img src="img/dc.svg" alt="">
+<div><p>순서는 분할, 정복, 취합이에요. 그림은 합병정렬이에요.</p>
+<p>반으로 나누다가 하나씩 남으면 멈춰요. 그다음 둘씩 합치면서 정렬해요.</p>
+<p class="tip">분할정복은 쪼갠 문제의 답을 다시 쓰지 않아요. 같은 답을 여러 번 다시 쓰면 그건 동적 계획이에요.</p></div></div>
+
+<div class="card"><h3>합병정렬</h3>
+<div><p>두 줄을 합칠 때는 두 줄 맨 앞끼리만 비교하면 돼요.</p>
+<p>길이가 m인 줄과 n인 줄을 합치면, 비교는 많아야 m 더하기 n 빼기 1 번이에요.</p>
+<p>한 층을 합치는 데 n 시간이 들고, 층이 로그 n 개예요. 그래서 전체는 O(nlogn)이에요.</p>
+<p class="tip">보조 배열이 필요해서 공간은 O(n)이에요. 외부정렬도 합병정렬이 기본이에요.</p></div></div>
+
+<div class="card"><h3>퀵정렬</h3><img src="img/quick.svg" alt="">
+<div><p>합병정렬은 합치는 게 일이고, 퀵정렬은 나누는 게 일이에요.</p>
+<p>맨 왼쪽 값을 피벗으로 잡아요. i는 오른쪽으로 가다가 피벗 이상인 값에서 멈춰요. j는 왼쪽으로 가다가 피벗 이하인 값에서 멈춰요.</p>
+<p>둘 다 멈추면 서로 바꿔요. i와 j가 엇갈리면, 피벗과 j 자리를 바꾸고 끝나요.</p>
+<p class="tip">피벗이 매번 제일 작거나 제일 크면 최악이에요. 그때 비교가 n(n-1)/2 번, 즉 O(n²)이에요. 평균과 최선은 O(nlogn)이에요. 게임에서 swap 횟수를 셀 때는 마지막 피벗 교환도 세요.</p></div></div>
+
+<div class="card"><h3>선택 문제 (k번째로 작은 수)</h3><img src="img/select.svg" alt="">
+<div><p>피벗으로 나눈 뒤, 피벗보다 작은 그룹을 Small, 큰 그룹을 Large라고 해요. Small의 개수를 S라고 할게요.</p>
+<p>k가 S 이하면 Small 안에서 k번째를 찾아요. k가 S 더하기 1이면 피벗이 바로 답이에요.</p>
+<p>k가 그보다 크면 Large 안에서 k 빼기 S 빼기 1 번째를 찾아요.</p>
+<p class="tip">이 마지막 식이 코드 빈칸에 나와요. 한쪽만 따라가니까 평균 O(n)이에요. 한쪽이 4분의 3보다 크면 bad 분할이고, good 분할이 나올 확률은 2분의 1이에요.</p></div></div>
+
+<div class="card"><h3>최근접 점의 쌍</h3><img src="img/closest.svg" alt="">
+<div><p>점들을 x좌표로 정렬하고 반으로 나눠요. 왼쪽 최소 거리와 오른쪽 최소 거리 중 작은 쪽을 d라고 해요.</p>
+<p>그런데 왼쪽 점과 오른쪽 점 사이가 더 가까울 수도 있어요. 그래서 가운데 선에서 양쪽으로 d만큼인 띠도 확인해요.</p>
+<p class="tip">시간은 O(nlog²n)이에요.</p></div></div>
+
+<div class="card"><h3>분할정복을 쓰면 안 될 때</h3>
+<div><p>쪼갰는데 입력 크기의 합이 오히려 커지면 안 돼요. 피보나치가 그래요.</p>
+<p>F(n)을 F(n-1)과 F(n-2)로 나누면, 크기 합이 2n-3이 돼요. 같은 값을 계속 다시 계산해요. 배열에 저장하면서 풀면 O(n)이에요.</p>
+<p class="tip">나누는 모양 정리. 합병정렬과 최근접 점의 쌍은 2개로 나누고 크기는 절반. 큰 정수 곱셈은 3개나 4개로, 크기는 절반. 스트라센은 7개로, 크기는 절반. 이진탐색은 절반 중 한쪽만. 퀵정렬과 선택 문제는 크기가 일정하지 않아요.</p></div></div>
+</section>
+
+<section id="d2"><h2>그리디</h2>
+<p class="lead">지금 당장 제일 좋아 보이는 걸 고르고, 한 번 고르면 다시 바꾸지 않아요.</p>
+<p>멀리 내다보지 않으니까 항상 최적은 아니에요. 그래서 '그리디가 실패하는 예'가 자주 나와요.</p>
+
+<div class="card"><h3>동전 거스름돈</h3><img src="img/coin.svg" alt="">
+<div><p>큰 동전부터 최대한 많이 써요. 500원, 100원, 50원, 10원, 1원 순서예요.</p>
+<p>그런데 160원짜리 동전이 있으면, 200원을 거슬러 줄 때 실패해요. 그리디는 160원 하나에 10원 넷, 다섯 개를 써요. 정답은 100원 두 개예요.</p></div></div>
+
+<div class="card"><h3>크러스컬</h3><img src="img/kruskal.svg" alt="">
+<div><p>간선을 가벼운 순서로 정렬해요. 가벼운 간선부터 보면서, 사이클을 만들지 않으면 넣고, 만들면 버려요.</p>
+<p>간선이 n 빼기 1 개가 되면 끝이에요.</p>
+<p class="tip">정렬 때문에 O(mlogm)이에요.</p></div></div>
+
+<div class="card"><h3>프림</h3><img src="img/prim.svg" alt="">
+<div><p>점 하나에서 시작해요. 트리에 붙어 있는 간선 중 제일 가벼운 걸 따라 점을 하나씩 늘려요.</p>
+<p>배열 D에는 트리에서 그 점까지 가장 가벼운 간선 무게를 적어 둬요.</p>
+<p class="tip">O(n²)이고, 힙을 쓰면 O(mlogn)이에요. 크러스컬과 프림은 같은 MST가 나와요.</p></div></div>
+
+<div class="card"><h3>다익스트라</h3><img src="img/dij.svg" alt="">
+<div><p>출발점에서 가장 가까운 점부터 하나씩 거리를 확정해요.</p>
+<p>방금 확정한 점을 거쳐 가면 더 짧아지는 곳이 있으면, 그 거리를 고쳐요. 이걸 간선 완화라고 해요.</p>
+<p class="tip">프림과 제일 헷갈려요. 프림은 D에 간선 무게만 넣어요. 다익스트라는 출발점부터 쌓인 거리를 넣어요. 코드에서는 D[vmin] 을 더하느냐 안 더하느냐만 달라요. 둘 다 O(n²)이에요.</p></div></div>
+
+<div class="card"><h3>부분 배낭</h3><img src="img/frac.svg" alt="">
+<div><p>물건을 쪼갤 수 있으면 그리디가 최적이에요.</p>
+<p>1그램당 가치가 큰 순서로 넣고, 마지막 물건은 남은 무게만큼만 잘라 넣어요.</p>
+<p>강의 예에서는 40그램 배낭에 백금 10그램과 금 15그램을 다 넣어요. 은은 15그램만 넣어서, 총 141만 원이에요.</p>
+<p class="tip">정렬 때문에 O(nlogn)이에요. 쪼갤 수 없는 0-1 배낭은 동적 계획으로 풀어요.</p></div></div>
+
+<div class="card"><h3>집합 커버</h3>
+<div><p>아직 덮지 못한 원소를 가장 많이 가진 집합을 계속 골라요.</p>
+<p>빠르지만 최적은 아니에요. 근사해예요. 모든 조합을 다 보면 2의 n제곱 빼기 1 가지라서 너무 많아요.</p>
+<p class="tip">O(n³)이에요.</p></div></div>
+
+<div class="card"><h3>작업 스케줄링</h3><img src="img/jobs.svg" alt="">
+<div><p>시작 시간이 빠른 작업부터, 지금 비어 있는 기계에 넣어요. 빈 기계가 없으면 기계를 하나 늘려요.</p>
+<p class="tip">여러 기준 중에 '빠른 시작 시간 우선'만 항상 최적이에요. 시간은 O(nlogn) 더하기 O(mn)이에요.</p></div></div>
+
+<div class="card"><h3>허프만 코드</h3><img src="img/huff.svg" alt="">
+<div><p>빈도가 제일 작은 두 개를 꺼내서 하나로 묶어요. 합친 빈도로 다시 넣어요. 이걸 n 빼기 1 번 반복해요.</p>
+<p>왼쪽 가지는 0, 오른쪽 가지는 1이에요. 강의 예에서 A는 0, C는 11, T는 100, G는 101이에요.</p>
+<p>총 비트 수는 문자마다 빈도 곱하기 코드 길이를 더한 값이에요. 강의 예는 1620비트예요. 아스키로는 7440비트라서, 21.8퍼센트로 줄었어요.</p>
+<p class="tip">게임에서는 빈도가 작은 쪽을 왼쪽에 둬요. 강의 그림과 같아요. 시간은 O(nlogn)이에요.</p></div></div>
+</section>
+
+<section id="d3"><h2>동적 계획 (DP)</h2>
+<p class="lead">작은 문제의 답을 표에 적어 두고, 그걸 꺼내 써서 큰 문제를 풀어요.</p>
+<p>작은 문제부터 큰 문제로 가는 순서가 정해져 있어요. 이걸 함축적 순서라고 해요. 그리고 큰 문제의 최적해 안에 작은 문제의 최적해가 들어 있어야 해요. 이걸 최적 부분 구조, 또는 최적성 원칙이라고 해요.</p>
+
+<div class="card"><h3>편집거리</h3><img src="img/edit.svg" alt="">
+<div><p>글자 S를 T로 바꾸는 최소 횟수예요. 표의 한 칸은 세 방향에서 와요.</p>
+<p>위 칸에서 오면 삭제라서 1을 더해요. 왼쪽 칸에서 오면 삽입이라서 1을 더해요.</p>
+<p>왼쪽 위 대각선에서 오면, 두 글자가 같을 때 0, 다를 때 1을 더해요. 셋 중 제일 작은 값을 적어요.</p>
+<p class="tip">0번 행과 0번 열은 0, 1, 2, 3 이렇게 하나씩 늘어나요. strong을 stone으로 바꾸면 2예요. 시간은 O(mn)이에요.</p></div></div>
+
+<div class="card"><h3>0-1 배낭</h3><img src="img/knap.svg" alt="">
+<div><p>행은 물건, 열은 배낭 용량이에요.</p>
+<p>물건이 용량보다 무거우면, 바로 위 칸을 그대로 내려써요.</p>
+<p>넣을 수 있으면 두 가지를 비교해요. 안 넣으면 바로 위 칸이에요. 넣으면 위 행에서 물건 무게만큼 왼쪽으로 간 칸에, 물건 가치를 더해요. 둘 중 큰 값을 적어요.</p>
+<p class="tip">강의 예는 용량 10에서 90이에요. 시간은 O(nC)예요.</p></div></div>
+
+<div class="card"><h3>플로이드</h3><img src="img/floyd.svg" alt="">
+<div><p>모든 점 쌍 사이의 최단 거리를 구해요.</p>
+<p>A0은 처음 인접 행렬이에요. A1은 1번 점을 거쳐 가도 되는 거리예요. 바로 가는 거리와, k를 거쳐 가는 거리 중 짧은 걸 적어요.</p>
+<p class="tip">Ak 를 구할 때 k행과 k열은 안 바뀌어요. 그래서 나머지 칸만 계산하면 돼요. 반복문 세 개 중에 k가 제일 바깥이에요. 시간은 O(n³)이에요.</p></div></div>
+
+<div class="card"><h3>연속 행렬 곱셈</h3><img src="img/chain.svg" alt="">
+<div><p>행렬 여러 개를 어떤 순서로 곱해야 곱셈이 제일 적은지 구해요.</p>
+<p>i번부터 j번까지를 k에서 자르면, 왼쪽 비용 더하기 오른쪽 비용 더하기 마지막 곱셈 비용이에요.</p>
+<p class="tip">강의 예는 4750이에요. 시간은 O(n³)이에요.</p></div></div>
+
+<div class="card"><h3>막대 자르기</h3><img src="img/rod.svg" alt="">
+<div><p>첫 조각을 k만큼 자르면, k짜리 가격 더하기 나머지 길이의 최고값이에요.</p>
+<p>k를 1부터 끝까지 다 해 보고, 제일 큰 값을 적어요.</p>
+<p class="tip">DP는 Θ(n²)이에요. 같은 걸 분할정복으로 풀면 2ⁿ이라서 훨씬 느려요.</p></div></div>
+
+<div class="card"><h3>DP 동전</h3><img src="img/coindp.svg" alt="">
+<div><p>C[j]는 j원을 만드는 최소 동전 수예요. 동전마다 C[j 빼기 동전] 더하기 1을 계산해서, 제일 작은 값을 적어요.</p>
+<p>강의 예처럼 16원, 10원, 5원, 1원으로 20원을 만들면, DP는 10원 두 개로 2개예요. 그리디는 16원 하나에 1원 넷으로 5개예요.</p>
+<p class="tip">시간은 O(nk)예요.</p></div></div>
+
+<table class="noread"><tr><th>문제</th><th>점화식</th><th>시간</th></tr>
+<tr><td>막대 자르기</td><td>R(j) = max<sub>1≤k≤j</sub>(p<sub>k</sub> + R(j-k)), R(0)=0</td><td>Θ(n²)</td></tr>
+<tr><td>플로이드</td><td>D[i,j] = min{D[i,k]+D[k,j], D[i,j]}</td><td>O(n³)</td></tr>
+<tr><td>연속 행렬 곱셈</td><td>C[i,j] = min<sub>i≤k≤j-1</sub>{C[i,k]+C[k+1,j]+d<sub>i-1</sub>d<sub>k</sub>d<sub>j</sub>}</td><td>O(n³)</td></tr>
+<tr><td>편집거리</td><td>E[i,j] = min{E[i,j-1]+1, E[i-1,j]+1, E[i-1,j-1]+α}</td><td>O(mn)</td></tr>
+<tr><td>0-1 배낭</td><td>w<sub>i</sub>&gt;w 면 K[i-1,w], 아니면 max{K[i-1,w], K[i-1,w-w<sub>i</sub>]+v<sub>i</sub>}</td><td>O(nC)</td></tr>
+<tr><td>DP 동전</td><td>C[j] = min{C[j-d<sub>i</sub>]+1}, C[0]=0</td><td>O(nk)</td></tr>
+</table>
+</section>
+
+<section id="d4"><h2>근사 알고리즘</h2>
+<p class="lead">최적해를 포기하고, 빠르게 괜찮은 답을 구해요.</p>
+<p>NP-완전 문제는 세 가지를 다 가질 수 없어요. 빠르게, 모든 입력에 대해, 최적해를 구하는 것. 근사 알고리즘은 그중 최적해를 포기해요.</p>
+
+<div class="card"><h3>근사비율</h3><img src="img/ratio.svg" alt="">
+<div><p>근사비율은 근사해를 최적해로 나눈 값이에요. 1에 가까울수록 좋아요.</p>
+<p>그런데 최적해를 모르잖아요. 그래서 최적해보다 확실히 작은 값을 대신 써요. 이걸 간접적인 최적해라고 해요.</p></div></div>
+
+<div class="card"><h3>여행자 문제 (TSP)</h3><img src="img/tsp.svg" alt="">
+<div><p>먼저 MST를 구해요. MST를 따라 한 바퀴 돌고, 이미 나온 도시는 지워요. 마지막에 출발 도시로 돌아오는 건 남겨요.</p>
+<p class="tip">서술형 답안 순서. 하나, 최적해를 모르니 MST 가중치 합 M을 간접 최적해로 써요. 둘, 최적 경로에서 간선 하나를 빼면 신장 트리라서, 최적해는 M보다 커요. 셋, MST 간선을 두 번씩 지나면 2M이에요. 넷, 삼각 부등식 때문에 지름길이 더 짧으니, 근사해는 2M 이하예요. 그래서 근사비율은 2예요.</p></div></div>
+
+<div class="card"><h3>정점 커버</h3><img src="img/vc.svg" alt="">
+<div><p>간선을 하나 고르면, 양 끝점을 둘 다 커버에 넣어요. 그다음엔 이미 고른 점과 안 닿는 간선만 골라요. 이렇게 고른 간선 묶음이 극대 매칭이에요.</p>
+<p class="tip">최적해도 매칭 간선마다 적어도 점 하나는 골라야 해요. 그래서 매칭 간선 수가 간접 최적해예요. 우리는 둘씩 골랐으니 근사비율 2예요. 시간은 O(nm)이에요. 집합 커버로 풀면 근사비율은 K log n이에요.</p></div></div>
+
+<div class="card"><h3>통 채우기</h3><img src="img/bin.svg" alt="">
+<div><p>최초 적합은 앞에서부터 처음 들어가는 통에 넣어요. 다음 적합은 직전 통만 봐요.</p>
+<p>최선 적합은 들어가는 통 중 가장 꽉 찬 통, 최악 적합은 가장 빈 통에 넣어요.</p>
+<p class="tip">최적해는 적어도 물건 크기 합을 통 크기로 나눈 값 이상이에요. 이게 간접 최적해예요. 넷 다 근사비율 2예요. 다음 적합만 O(n)이고, 나머지는 O(n²)이에요.</p></div></div>
+
+<div class="card"><h3>작업 스케줄링 (근사)</h3><img src="img/ajob.svg" alt="">
+<div><p>작업을 들어온 순서대로, 지금 가장 빨리 끝나는 기계에 넣어요.</p>
+<p class="tip">가장 늦게 끝나는 작업이 시작할 때, 다른 기계는 다 바빴어요. 그래서 시작 시간은 평균 종료 시간 이하예요. 평균 종료 시간과 작업 하나의 길이는 둘 다 최적해 이하예요. 더하면 근사비율 2예요. 시간은 O(nm)이에요.</p></div></div>
+
+<div class="card"><h3>클러스터링</h3><img src="img/cluster.svg" alt="">
+<div><p>아무 점이나 첫 센터로 잡아요. 그다음엔 지금 센터들과 가장 멀리 떨어진 점을 다음 센터로 잡아요. k개가 될 때까지 반복해요.</p>
+<p class="tip">근사비율 2, 시간은 O(k²n)이에요.</p></div></div>
+</section>
+
+<section id="d6"><h2>부록 · 정렬</h2>
+<p class="lead">표 하나만 기억하면 절반은 끝나요.</p>
+<div class="card"><img src="img/sortcmp.svg" alt="">
+<div><p>선택 정렬은 최선, 평균, 최악이 전부 n²이에요. 삽입 정렬은 최선만 n이고, 나머지는 n²이에요.</p>
+<p>쉘 정렬은 최선 nlogn, 평균은 아직 모르고, 최악은 n의 1.5제곱이에요.</p>
+<p>힙과 합병은 셋 다 nlogn이에요. 퀵은 최악만 n²이에요. 팀 소트는 최선 n, 나머지 nlogn이에요.</p>
+<p class="tip">추가 공간은 합병과 팀 소트만 n이에요. 안정한 정렬은 삽입, 합병, 팀 소트 세 개뿐이에요.</p></div></div>
+
+<div class="card"><h3>선택 정렬과 삽입 정렬</h3><img src="img/selins.svg" alt="">
+<div><p>선택 정렬은 남은 것 중 최솟값을 골라서, 맨 앞과 바꿔요. 입력이 어떻든 항상 n²이에요. 대신 교환 횟수는 n 빼기 1 번으로 제일 적어요.</p>
+<p>삽입 정렬은 현재 원소를 왼쪽 이웃과 비교하면서 한 칸씩 앞으로 보내요. 더 작지 않으면 멈춰요. i는 1부터 시작해요. 맨 앞 하나는 이미 정렬된 셈이니까요.</p>
+<p class="tip">삽입 정렬은 이미 정렬돼 있으면 n 빼기 1 번 비교로 끝나요. 거의 정렬된 입력이나 작은 입력에 좋아요.</p></div></div>
+
+<div class="card"><h3>쉘 정렬</h3><img src="img/shell.svg" alt="">
+<div><p>삽입 정렬 전에 준비 운동을 해요. h칸 간격인 원소끼리 삽입 정렬하는 걸 h-정렬이라고 해요.</p>
+<p>강의 코드는 h를 4로 시작해서 3으로 나눠요. 그래서 4-정렬 다음은 1-정렬이고, 1-정렬은 보통 삽입 정렬이에요.</p>
+<p class="tip">간격 수열은 Shell, Hibbard, Knuth, Sedgewick, Ciura가 있어요. Hibbard 간격이면 O(n의 1.5제곱)이에요. 정확한 수행시간은 아직 몰라요. 임베디드 시스템에서 써요.</p></div></div>
+
+<div class="card"><h3>힙 정렬</h3><img src="img/heap.svg" alt="">
+<div><p>a[0]은 비워 두고 a[1]부터 써요. 먼저 최대 힙을 아래에서부터 만들어요. 이건 O(n)이에요.</p>
+<p>그다음 루트를 맨 끝과 바꾸고, 힙 크기를 하나 줄이고, downheap으로 힙을 고쳐요. downheap은 두 자식 중 큰 쪽과 바꾸면서 내려가요.</p>
+<p class="tip">항상 O(nlogn)이에요. 캐시를 잘 못 써서 큰 입력에는 안 좋아요. C++ STL의 partial_sort가 힙 정렬이에요.</p></div></div>
+
+<div class="card"><h3>합병 정렬 더 보기</h3><img src="img/mergebu.svg" alt="">
+<div><p>위에서부터 쪼개지 않고, 바로 2개씩, 4개씩 합쳐도 돼요. 이게 반복, 또는 Bottom-up 합병이에요.</p>
+<p class="tip">성능 높이는 법 세 가지. 작아지면 삽입 정렬로 바꾸기, 이미 순서대로면 합병 건너뛰기, 배열 a와 b를 번갈아 쓰기. 보조 메모리가 필요해서 in-place가 아니에요.</p></div></div>
+
+<div class="card"><h3>정렬의 하한</h3><img src="img/dtree.svg" alt="">
+<div><p>원소끼리 비교만 해서 정렬하는 걸 비교 정렬이라고 해요. 결정 트리는 비교 결과에 따라 갈라지는 그림이에요.</p>
+<p>원소가 n개면 이파리가 n! 개예요. 트리 높이가 최소 비교 횟수인데, 높이는 log n! 이상이에요. 그래서 비교 정렬의 하한은 Ω(nlogn)이에요.</p>
+<p class="tip">힙 정렬과 합병 정렬은 하한과 같아서 최적 알고리즘이에요. 결정 트리 자체는 정렬 알고리즘이 아니에요.</p></div></div>
+
+<div class="card"><h3>안정한 정렬</h3><img src="img/stable.svg" alt="">
+<div><p>값이 같으면, 입력에서 앞에 있던 게 정렬 후에도 앞에 있어야 해요.</p>
+<p class="tip">자바 7부터 기본 정렬은 이중 피벗 퀵 정렬이에요. 자바 6에서는 객체는 합병, 기본 타입은 퀵 정렬을 썼어요.</p></div></div>
+</section>
+
+<section id="d5"><h2>기수 · 외부정렬 · 루저 트리</h2>
+<div class="card"><h3>LSD 기수정렬</h3><img src="img/lsd.svg" alt="">
+<div><p>1의 자리, 10의 자리, 100의 자리 순서로 정렬해요. 자리마다 계수 정렬을 써요.</p>
+<p>이때 같은 숫자끼리는 원래 순서를 지켜야 해요. 안정성이 꼭 필요해요.</p>
+<p class="tip">시간은 O(d(n+r))이에요. 범용은 아니고, 추가 메모리가 필요해요. GPU 병렬 정렬에 써요. MSD는 반대로 제일 큰 자리부터 해요.</p></div></div>
+
+<div class="card"><h3>외부정렬</h3><img src="img/external.svg" alt="">
+<div><p>메모리에 다 안 들어가는 데이터를 정렬해요. 메모리만큼씩 잘라 정렬한 덩어리를 런이라고 해요. 런을 k개씩 합병해요.</p>
+<p class="tip">수행시간은 pass 수로 세요. 런 만들기 1번에, 합병이 log<sub>k</sub>(n/M) 번이에요. 예를 들어 64GB를 1GB 메모리로 2개씩 합병하면 6번이에요.</p></div></div>
+
+<div class="card"><h3>루저 트리</h3><img src="img/loser.svg" alt="">
+<div><p>k개의 런을 합병할 때 써요. 작은 값이 이기고, 진 값이 노드에 남아요. 그래서 루저 트리예요.</p>
+<p>tree[0]에는 최종 승자를 둬요. 승자를 출력하면, 그 런의 다음 값으로 바꾸고, 잎에서 루트까지만 다시 겨뤄요.</p>
+<p class="tip">잎 s의 부모는 s 더하기 k를 2로 나눈 자리예요. 다시 겨루는 데 O(logk)예요.</p></div></div>
+</section>
+</main>
+<div class="player" id="player">
+<button id="pPrev" aria-label="이전 섹션">⏮</button>
+<button id="pPlay" class="big" aria-label="재생">▶</button>
+<button id="pNext" aria-label="다음 섹션">⏭</button>
+<span id="pName">처음부터 듣기</span>
+<input id="pBar" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+<span id="pTime">0:00</span>
+<select id="pRate" aria-label="속도"><option value="0.9">0.9배</option><option value="1" selected>1배</option><option value="1.2">1.2배</option><option value="1.4">1.4배</option><option value="1.7">1.7배</option></select>
+</div>
+<audio id="audio" preload="none"></audio>
+<script src="app.js?v=1"></script>
+</body>
+</html>
