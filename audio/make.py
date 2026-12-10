@@ -1,4 +1,4 @@
-# 섹션마다 MP3 만들기: python audio/make.py [목소리]  (pip install edge-tts)
+# 섹션마다 MP3 + 문단 시각(times.js) 만들기: python audio/make.py [목소리] [높낮이 예: -20Hz]  (pip install edge-tts)
 # 목소리: ko-KR-SunHiNeural(여), ko-KR-InJoonNeural(남), ko-KR-HyunsuMultilingualNeural(남)
 import asyncio, re, sys, pathlib
 from html.parser import HTMLParser
@@ -38,12 +38,29 @@ def speak(t):
     for a, b in WORDS: t = re.sub(a, b, t)
     return re.sub(r'\s+', ' ', t)
 
+PITCH = sys.argv[2] if len(sys.argv) > 2 else '-10Hz'
+sem = asyncio.Semaphore(6)
+
+async def tts(t):  # 문단 하나 → mp3 바이트
+    async with sem:
+        b = b''
+        async for c in edge_tts.Communicate(t, VOICE, pitch=PITCH).stream():
+            if c['type'] == 'audio': b += c['data']
+        return b
+
 async def main():
+    # 문단마다 따로 만들어 이어 붙임 (48kbps 고정 → 길이 = 바이트 × 8 / 48000)
+    import json
     p = P(); p.feed((ROOT / 'index.html').read_text(encoding='utf-8'))
+    times = {}
     for sid, lines in p.secs.items():
-        text = '\n'.join(speak(x) for x in lines)
-        (ROOT / 'audio' / f'{sid}.txt').write_text(text, encoding='utf-8')
-        await edge_tts.Communicate(text, VOICE).save(str(ROOT / 'audio' / f'{sid}.mp3'))
-        print(sid, len(text), 'chars')
+        parts = await asyncio.gather(*(tts(speak(x)) for x in lines))
+        t, ts = 0.0, []
+        for b in parts: ts.append(round(t, 2)); t += len(b) * 8 / 48000
+        (ROOT / 'audio' / f'{sid}.mp3').write_bytes(b''.join(parts))
+        (ROOT / 'audio' / f'{sid}.txt').write_text('\n'.join(speak(x) for x in lines), encoding='utf-8')
+        times[sid] = ts
+        print(sid, len(lines), 'blocks', round(t), 's')
+    (ROOT / 'audio' / 'times.js').write_text('const TIMES = ' + json.dumps(times) + ';\n', encoding='utf-8')
 
 asyncio.run(main())

@@ -19,7 +19,7 @@ p{font-size:17px;line-height:1.85;margin:6px 0}
 .lead{font-size:20px;font-weight:700;color:var(--hi)}
 .card{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:20px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
 .card>h3{grid-column:1/-1;margin:0;color:var(--hi)}
-.card:not(:has(img))>div{grid-column:1/-1}
+.card:not(:has(img,.anim))>div{grid-column:1/-1}
 .card img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 .tip{background:var(--soft);border-left:5px solid var(--hi);padding:10px 14px;border-radius:8px;margin-top:10px}
 .tip::before{content:'시험 포인트 ';font-weight:700;color:var(--hi)}
@@ -34,3 +34,18 @@ th,td{border:2px solid var(--line);padding:6px 8px;text-align:left}th{background
 #pRate{border:2px solid var(--line);border-radius:99px;padding:4px 6px;background:#fff}
 @media(max-width:860px){.card{grid-template-columns:1fr}}
 @media(max-width:560px){#pName{display:none}.player{gap:5px;padding:6px 10px}}
+/* 진행 애니메이션 */
+.anim{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.anim .stage svg{display:block;width:100%;height:auto}
+.anim .stage.pop{animation:pop .35s ease}
+@keyframes pop{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+.anim .ctl{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:#fafbfd}
+.anim .ctl button{border:none;background:var(--soft);border-radius:99px;min-width:34px;height:30px;cursor:pointer;font-size:13px}
+.anim .n{font-size:13px;color:var(--mute);min-width:38px;text-align:center}
+.anim .cap{font-weight:700;color:var(--hi);font-size:15px;line-height:1.4}
+/* 지금 읽는 곳 */
+.card{transition:box-shadow .3s,border-color .3s}
+.card.reading{border-color:var(--hi);box-shadow:0 0 0 4px rgba(61,90,128,.15)}
+p.reading,h3.reading,h2.reading+.say+p{background:#dde9f6}
+p.reading{border-radius:6px;box-shadow:0 0 0 4px #dde9f6}
+.anim .stage svg{max-height:380px;margin:0 auto}
