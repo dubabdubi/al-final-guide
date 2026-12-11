@@ -128,18 +128,54 @@ const ANIM = {
     return { w: 600, h: 180, f: F };
   },
   huff() {
-    let L = [['T', 90], ['G', 120], ['C', 270], ['A', 450]]; const F = [];
-    const draw = (hl, nw) => L.map(([s, f], i) => B(24 + i * 140, 30, 128, 54, `${s}  (${f})`, { f: hl.includes(i) ? C.peach : nw === i ? C.mint : C.soft, b: hl.includes(i) || nw === i, fs: s.length > 6 ? 12 : 15 })).join('');
-    F.push(['빈도 오름차순 목록: T 90, G 120, C 270, A 450', draw([])]);
-    while (L.length > 1) {
-      F.push([`가장 작은 두 개 ${L[0][0]}(${L[0][1]}) 와 ${L[1][0]}(${L[1][1]}) 를 꺼냄`, draw([0, 1])]);
-      const n = [`${L[0][0]}+${L[1][0]}`.length > 9 ? `(${L[0][1] + L[1][1]})` : `${L[0][0]}+${L[1][0]}`, L[0][1] + L[1][1]];
-      const sm = L[0][1] <= L[1][1] ? L[0][0] : L[1][0];
-      L = [...L.slice(2), n].sort((a, b) => a[1] - b[1]); const k = L.indexOf(n);
-      F.push([`작은 쪽(${sm})을 왼쪽 0 으로 묶어 ${n[1]} 을 다시 넣음`, draw([], k)]);
+    // 큐에 든 트리들(숲)을 그대로 그리고, 가장 작은 두 개를 묶어 트리를 키워 간다
+    let forest = [['T', 90], ['G', 120], ['C', 270], ['A', 450]].map(([s, w]) => ({ s, w }));
+    const F = [], LW = 128, LH = 72, code = new Map();
+    const draw = (hl = [], nw = null, path = [], note = '') => {
+      const pos = new Map(); let idx = 0, b = '';
+      const place = (n, d, t) => {
+        if (!n.l) { pos.set(n, [80 + idx * LW + t * 24, 40 + d * LH]); idx++; return; }
+        place(n.l, d + 1, t); place(n.r, d + 1, t);
+        pos.set(n, [(pos.get(n.l)[0] + pos.get(n.r)[0]) / 2, 40 + d * LH]);
+      };
+      forest.forEach((n, t) => place(n, 0, t));
+      const edges = n => {
+        if (!n.l) return;
+        [[n.l, '0'], [n.r, '1']].forEach(([c, bit]) => {
+          const [x1, y1] = pos.get(n), [x2, y2] = pos.get(c), on = path.includes(n) && path.includes(c);
+          b += Ln(x1, y1, x2, y2, on ? { k: 'cor', w: 5 } : { k: 'hi', w: 2.5 });
+          b += lab((x1 + x2) / 2 + (bit == '0' ? -14 : 14), (y1 + y2) / 2 - 6, bit, { c: bit == '0' ? C.hi : C.cor, w: 20 });
+          edges(c);
+        });
+      };
+      forest.forEach(edges);
+      pos.forEach(([x, y], n) => {
+        if (n.l) b += Ci(x, y, 23, n.w, { f: n === nw ? C.mint : hl.includes(n) || path.includes(n) ? C.peach : C.soft, b: 1, fs: 13 });
+        else {
+          const on = path.includes(n);
+          b += B(x - 38, y - 20, 76, 40, `${n.s} · ${n.w}`, { f: on ? C.cor : hl.includes(n) ? C.peach : C.sky, tc: on ? '#fff' : C.ink, b: 1, fs: 15 });
+          if (code.has(n)) b += T(x, y + 36, code.get(n), { b: 1, fs: 17, c: C.cor });
+        }
+      });
+      b += T(24, 326, note || '큐: ' + forest.map(n => n.w).join(', '), { a: 'start', b: 1, fs: 15, c: note ? C.cor : C.mute });
+      return b;
+    };
+    F.push(['빈도가 작은 순서로 큐에 넣음 (노드 4개 = 트리 4그루)', draw()]);
+    while (forest.length > 1) {
+      forest.sort((a, b) => a.w - b.w);
+      const [x, y] = forest, nm = n => n.l ? n.w : `${n.s}(${n.w})`;
+      F.push([`가장 작은 두 개 ${nm(x)}, ${nm(y)} 를 꺼냄`, draw([x, y])]);
+      const n = { w: x.w + y.w, l: x, r: y };
+      forest = [n, ...forest.slice(2)].sort((a, b) => a.w - b.w);
+      F.push([`둘을 자식으로 묶어 ${x.w} + ${y.w} = ${n.w} 을 만들어 큐에 다시 넣음 (작은 쪽이 왼쪽)`, draw([], n)]);
     }
-    F.push(['트리 완성! 코드 A=0, C=11, T=100, G=101', [['A', '0', 450], ['C', '11', 270], ['T', '100', 90], ['G', '101', 120]].map(([s, c, f], i) => B(24 + i * 140, 30, 128, 54, `${s} = ${c}`, { f: C.mint, b: 1, fs: 17 })).join('') + T(300, 110, '총 비트 = 450×1 + 270×2 + 90×3 + 120×3 = 1,620', { b: 1, c: C.cor })]);
-    return { w: 600, h: 130, f: F };
+    F.push(['트리 완성! 왼쪽 가지는 0, 오른쪽 가지는 1', draw()]);
+    const walk = (n, s, p) => { if (!n.l) { leaves.push([n, s, [...p, n]]); return; } walk(n.l, s + '0', [...p, n]); walk(n.r, s + '1', [...p, n]); };
+    const leaves = []; walk(forest[0], '', []);
+    leaves.sort((a, b) => a[1].length - b[1].length);
+    leaves.forEach(([n, s, p]) => { code.set(n, s); F.push([`${n.s}: 루트에서 ${n.s} 까지 내려가며 숫자를 읽으면 ${s}`, draw([], null, p)]); });
+    F.push(['자주 나오는 A 는 짧게, 드문 T·G 는 길게', draw([], null, [], '총 비트 = 450×1 + 270×2 + 90×3 + 120×3 = 1,620')]);
+    return { w: 600, h: 344, f: F };
   },
   jobs() {
     const J = [['t1', 7, 8], ['t2', 3, 7], ['t3', 1, 5], ['t4', 5, 9], ['t5', 0, 2], ['t6', 6, 8], ['t7', 1, 6]].sort((a, b) => a[1] - b[1]), M = [], F = [];
